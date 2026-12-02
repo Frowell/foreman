@@ -1,0 +1,41 @@
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/typescript-node:22-bookworm
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/foreman:cached
+      # Keeps node_modules on the Linux side; a Windows bind mount makes npm crawl.
+      - node_modules:/workspaces/foreman/node_modules
+      # Claude Code login, settings and history survive container rebuilds.
+      - claude-config:/home/node/.claude
+      # `ant auth login` profile (read by the Anthropic SDK and Claude Code).
+      - anthropic-config:/home/node/.config/anthropic
+    environment:
+      DATABASE_URL: postgresql://foreman:foreman@db:5432/foreman
+      CLAUDE_CONFIG_DIR: /home/node/.claude
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: foreman
+      POSTGRES_PASSWORD: foreman
+      POSTGRES_DB: foreman
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs once, on first boot of an empty volume.
+      - ../db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foreman -d foreman"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
+  node_modules:
+  claude-config:
+  anthropic-config:
