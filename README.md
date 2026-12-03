@@ -17,6 +17,9 @@ A multi-agent coding system, and the eval harness used to measure and improve it
 The aim is a measured improvement loop: eval results drive changes to the
 foreman, and each change is backed by numbers.
 
+**Docs:** [design](docs/design.md) (how it works and why) ·
+[plan](docs/plan.md) (milestones, tasks, done criteria)
+
 ## Why determinism is hard here
 
 LLM output is not the only source of randomness in a multi-agent coding
@@ -77,6 +80,9 @@ through an adapter.
 5. **Parallel agents**: worktree leases, recorded scheduling order,
    coordination metrics.
 6. **Write-up**: a log of eval-driven improvements, a design doc and a demo.
+7. **Foreman works on foreman** (stretch): the foreman takes this repo's own
+   GitHub issues, opens PRs that a human reviews and merges, and reports
+   merge rate and cost per merged PR.
 
 Running agents one at a time comes before running them in parallel on
 purpose: the evals are useful without parallelism, and coordination is where
