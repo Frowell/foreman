@@ -6,15 +6,11 @@
   "features": {
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
-  "postCreateCommand": "sudo chown node:node node_modules /home/node/.claude /home/node/.config/anthropic && bash .devcontainer/install-ant.sh && npm install",
-  "forwardPorts": [
-    5432
-  ],
+  "postCreateCommand": "sudo chown node:node node_modules /home/node/.claude /home/node/.config/anthropic && bash .devcontainer/install-ant.sh && npm install && npm run migrate",
+  "forwardPorts": [5432],
   "customizations": {
     "vscode": {
-      "extensions": [
-        "vitest.explorer"
-      ]
+      "extensions": ["vitest.explorer"]
     }
   }
 }

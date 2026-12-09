@@ -1,0 +1,16 @@
+{
+  "name": "@foreman/evals",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Eval harness for the foreman: tasks, graders, experiments, statistics, reports",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@foreman/runtime": "*"
+  }
+}

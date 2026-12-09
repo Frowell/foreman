@@ -23,16 +23,21 @@ These are yours to make. The defaults are what the plan assumes.
 
 ## Milestone 0: project foundations
 
-- [ ] Convert to npm workspaces: `packages/runtime`, `packages/evals`. Move
+- [x] Convert to npm workspaces: `packages/runtime`, `packages/evals`. Move
       `src/events.ts` and its test into `packages/runtime`.
-- [ ] Migration runner: `db/migrations/NNN_name.sql` plus a
+- [x] Migration runner: `db/migrations/NNN_name.sql` plus a
       `schema_migrations` table, run by `npm run migrate`. Move the current
-      schema into `001`.
-- [ ] Lint (ESLint, typescript-eslint) including the restricted-globals rule
-      for orchestrator code (design §2).
-- [ ] GitHub Actions: typecheck, lint, test, with a Postgres 17 service.
-      Confirm that checkout works with the SHA-256 repository.
-- [ ] `CLAUDE.md` with project conventions (no mocks, the determinism rules,
+      schema into `001`. The runner stores checksums, so an edited applied
+      migration is an error, and it uses an advisory lock, so concurrent
+      runners are safe.
+- [x] Lint with **Biome**, not ESLint: typescript-eslint doesn't support
+      TypeScript 7 yet. The orchestrator determinism rule is
+      `noRestrictedGlobals` plus `noRestrictedImports` plus a GritQL plugin
+      (design §2).
+- [x] GitHub Actions: lint, typecheck, migrate, test, with a Postgres 17
+      service. Checkout uses `git clone` rather than `actions/checkout`,
+      because of the SHA-256 repository.
+- [x] `CLAUDE.md` with project conventions (no mocks, the determinism rules,
       where things live).
 
 **Done when:** CI is green on a pull request, and changing the schema no
@@ -213,7 +218,7 @@ through human review.
 |---|---|
 | API cost grows faster than the budget | `--dry-run` estimates, per-experiment caps, branch mode, prompt caching, fake-model tests in CI |
 | Tasks too easy or too hard, so no signal | Calibrate on the pilot. Target a baseline pass rate of 40–70% |
-| Orchestrator code is accidentally nondeterministic | Lint rule, divergence detection, kill-and-resume tests in CI |
+| Orchestrator code is accidentally nondeterministic | Biome determinism rule, divergence detection, kill-and-resume tests in CI |
 | Thinking-block binding errors after a history edit | Append-only history, explicit `prefix_mismatch_behavior`, `"error"` in tests |
 | Scope grows (especially in milestone 5) | Milestones 1–3 make a complete project on their own. Parallel agents come last |
 | SHA-256 repository not supported by some tool | Checked in milestone 0. Recreate the repo as SHA-1 early if it fails |

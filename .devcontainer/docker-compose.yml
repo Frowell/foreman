@@ -26,8 +26,7 @@ services:
       POSTGRES_DB: foreman
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Runs once, on first boot of an empty volume.
-      - ../db/init:/docker-entrypoint-initdb.d:ro
+      # Schema comes from `npm run migrate` (db/migrations), not an init script.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U foreman -d foreman"]
       interval: 2s

@@ -90,9 +90,11 @@ scope grows fastest.
 
 ## Status
 
-Milestone 1 is in progress. The append-only event log exists: strictly
-ordered, gapless sequence numbers per run, safe under concurrent writers,
-tested against real Postgres.
+Milestone 0 (foundations) is done: npm workspaces, a migration runner, Biome
+lint with the determinism rule, and CI. The append-only event log exists:
+strictly ordered, gapless sequence numbers per run, safe under concurrent
+writers, tested against real Postgres. Milestone 1 (record and replay) is
+next.
 
 ## Run it
 
@@ -108,13 +110,15 @@ Auth: the Anthropic SDK and Claude Code read the `ant` login profile. An
 leave it unset unless you mean to use a key (CI, for example).
 If calls start failing with auth errors, run `ant auth login` again.
 
-## Current layout
-
-The two-package split above is the target. Today the repo is a single package:
+## Layout
 
 - `.devcontainer/` app container (Node 22, TypeScript) plus Postgres 17
-- `db/init/` schema, applied on first boot of the database volume
-- `src/events.ts` append-only event log
-- `tests/` run against the real Postgres, no mocks
+- `packages/runtime/` event log and migration runner (record/replay and the
+  foreman arrive from milestone 1)
+- `packages/evals/` eval harness (milestone 3)
+- `db/migrations/` numbered SQL migrations: add a file, then `npm run migrate`
+- `lint/` Biome plugin that keeps orchestrator code deterministic
+- `docs/` design and plan
 
-To reapply the schema after changing it, delete the `pgdata` volume and rebuild.
+Tests run against the real Postgres, no mocks. `npm run lint` and
+`npm run typecheck` run the other checks, and CI runs all of them.
