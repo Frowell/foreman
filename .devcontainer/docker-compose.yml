@@ -10,6 +10,8 @@ services:
       - claude-config:/home/node/.claude
       # `ant auth login` profile (read by the Anthropic SDK and Claude Code).
       - anthropic-config:/home/node/.config/anthropic
+      # `gh auth login` credentials survive container rebuilds.
+      - gh-config:/home/node/.config/gh
     environment:
       DATABASE_URL: postgresql://foreman:foreman@db:5432/foreman
       CLAUDE_CONFIG_DIR: /home/node/.claude
@@ -26,8 +28,7 @@ services:
       POSTGRES_DB: foreman
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Runs once, on first boot of an empty volume.
-      - ../db/init:/docker-entrypoint-initdb.d:ro
+      # Schema comes from `npm run migrate` (db/migrations), not an init script.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U foreman -d foreman"]
       interval: 2s
@@ -39,3 +40,4 @@ volumes:
   node_modules:
   claude-config:
   anthropic-config:
+  gh-config:

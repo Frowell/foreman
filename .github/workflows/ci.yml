@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: foreman
+          POSTGRES_PASSWORD: foreman
+          POSTGRES_DB: foreman
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U foreman -d foreman"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql://foreman:foreman@localhost:5432/foreman
+    steps:
+      # The repository uses SHA-256 object IDs. actions/checkout initializes a
+      # SHA-1 repository and fetches into it, so clone directly instead: git
+      # clone takes the object format from the remote.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --depth 1 origin "${GITHUB_REF}"
+          git checkout --detach FETCH_HEAD
+          echo "object format: $(git rev-parse --show-object-format)"
+          git log -1 --oneline
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx biome ci .
+      - run: npm run typecheck
+      - run: npm run migrate
+      - run: npm test

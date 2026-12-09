@@ -4,17 +4,14 @@
   "service": "app",
   "workspaceFolder": "/workspaces/foreman",
   "features": {
-    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "postCreateCommand": "sudo chown node:node node_modules /home/node/.claude /home/node/.config/anthropic && bash .devcontainer/install-ant.sh && npm install",
-  "forwardPorts": [
-    5432
-  ],
+  "postCreateCommand": "sudo chown node:node node_modules /home/node/.claude /home/node/.config/anthropic /home/node/.config/gh && bash .devcontainer/install-ant.sh && npm install && npm run migrate",
+  "forwardPorts": [5432],
   "customizations": {
     "vscode": {
-      "extensions": [
-        "vitest.explorer"
-      ]
+      "extensions": ["vitest.explorer"]
     }
   }
 }

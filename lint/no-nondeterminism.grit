@@ -1,0 +1,14 @@
+// Orchestrator code must be deterministic: time, randomness and I/O go
+// through the Effects interface so that replay is exact (docs/design.md §2).
+language js
+
+or {
+  `Math.random()`,
+  `Date.now()`,
+  `new Date()`,
+  `performance.now()`,
+  `crypto.randomUUID()`,
+  `crypto.getRandomValues($_)`
+} as $call where {
+  register_diagnostic(span=$call, message="Nondeterministic call in orchestrator code. Use the Effects interface (docs/design.md §2).")
+}

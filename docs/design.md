@@ -61,8 +61,9 @@ runtime.
 
 **Rules for orchestration code.** No `Date.now()`, no `Math.random()`, no
 `crypto.randomUUID()`, no reads from the filesystem or network except through
-effects. A lint rule (`no-restricted-globals` / `no-restricted-imports`
-inside `packages/runtime/src/orchestrator/`) enforces this.
+effects. Biome enforces this inside `packages/runtime/src/orchestrator/`:
+`noRestrictedGlobals` and `noRestrictedImports`, plus a GritQL plugin
+(`lint/no-nondeterminism.grit`) for the specific calls.
 
 ## 3. Runtime architecture
 
